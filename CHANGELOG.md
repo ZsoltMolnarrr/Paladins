@@ -2,6 +2,7 @@
 
 - Lightwell now heals allies directly, instead of lobbing a projectile that often missed them
 - Paladin and Priest equipment is now affiliated loot: it drops more often for players carrying the matching spell book
+- Fixed server crash caused by barriers without a valid spell, these are now removed #93
 
 # 3.1.1
 

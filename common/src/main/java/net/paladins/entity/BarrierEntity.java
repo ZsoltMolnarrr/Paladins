@@ -149,7 +149,9 @@ public class BarrierEntity extends Entity implements SpellEntity.Spawned {
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putString(NBTKey.SPELL_ID.key, this.spellId.toString());
+        if (this.spellId != null) {
+            nbt.putString(NBTKey.SPELL_ID.key, this.spellId.toString());
+        }
         nbt.putInt(NBTKey.OWNER_ID.key, this.ownerId);
         nbt.putInt(NBTKey.TIME_TO_LIVE.key, this.timeToLive);
     }
@@ -169,6 +171,11 @@ public class BarrierEntity extends Entity implements SpellEntity.Spawned {
         super.tick();
         var spellEntry = getSpellEntry();
         if (spellEntry == null) {
+            // No (valid) spell, for example: summoned by command, or the spell no longer exists.
+            // Server only, the client may be yet to receive the spell id.
+            if (!this.getWorld().isClient()) {
+                this.discard();
+            }
             return;
         }
         var spell = spellEntry.value();
@@ -235,6 +242,7 @@ public class BarrierEntity extends Entity implements SpellEntity.Spawned {
     }
 
     @Nullable public RegistryEntry<Spell> getSpellEntry() {
+        if (this.spellId == null) { return null; }
         return SpellRegistry.from(this.getWorld()).getEntry(this.spellId).orElse(null);
     }
 
